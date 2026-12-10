@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kasavu App – customer, salon and admin prototype</title>
+<meta name="claude:search" content="Interactive prototype of Kasavu, a Kerala salon and spa booking platform. Separate customer and salon logins, a salon dashboard with customer analytics, and an admin panel with platform analytics, using sample data for Kannur. Similar to Fresha or Bokadirekt.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F5F8F4;--sf:#fff;--ink:#12261F;--mu:#55675F;--gr:#0F3D33;--go:#E8A317;--ln:#D8E2DB;--on:#F5F8F4;--bad:#B8235A;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1A15;--sf:#12261F;--ink:#EAF1EC;--mu:#A3B5AB;--gr:#1C6B58;--ln:#254036;--on:#F5F8F4;--bad:#F06FA0}}
+:root[data-theme="dark"]{--bg:#0B1A15;--sf:#12261F;--ink:#EAF1EC;--mu:#A3B5AB;--gr:#1C6B58;--ln:#254036;--on:#F5F8F4;--bad:#F06FA0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font-size:1.7rem}h3{font-size:1.1rem;margin-bottom:10px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px 40px}
+.kb{height:8px;background:repeating-linear-gradient(90deg,var(--go) 0 18px,var(--gr) 18px 22px,var(--go) 22px 40px,transparent 40px 50px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:10px;flex-wrap:wrap}
+.logo{font:800 1.4rem 'Bricolage Grotesque',sans-serif;color:var(--ink);text-decoration:none}
+.m{color:var(--mu)}
+.btn,.chip{font:600 .95rem Figtree,sans-serif;cursor:pointer;border-radius:999px;border:1.5px solid var(--gr);padding:10px 18px;background:var(--gr);color:var(--on);text-decoration:none;display:inline-block}
+.btn.g{background:var(--go);border-color:var(--go);color:#1a1a1a}
+.btn.o,.chip{background:transparent;color:var(--ink);border-color:var(--ln)}
+.chip{border-radius:12px;padding:8px 13px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--gr);color:var(--on);border-color:var(--gr)}
+.chip:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.btn.s{padding:6px 12px;font-size:.85rem}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:20px;margin-bottom:16px}
+.login{max-width:420px;margin:30px auto}
+.login input,.login select{width:100%;font:inherit;padding:12px 14px;margin:8px 0;border-radius:10px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;border-top:4px solid var(--go)}
+.kpi b{display:block;font:800 1.6rem 'Bricolage Grotesque',sans-serif}
+.kpi span{color:var(--mu);font-size:.85rem}
+.br{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.br i{display:block;height:12px;background:var(--go);border-radius:6px;min-width:2px}
+.br b{text-align:right;font-weight:600}
+.tb{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:420px;font-size:.9rem}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tag{font-size:.78rem;font-weight:600;border-radius:8px;padding:2px 8px;background:var(--ln)}
+.err{color:var(--bad);min-height:1.2em;font-size:.9rem}
+.fine{font-size:.85rem;color:var(--mu);text-align:center;padding:20px 0}
+@media(max-width:720px){.two{grid-template-columns:1fr}.br{grid-template-columns:90px 1fr 60px}}
+</style>
+</head>
+<body>
+<div class="kb" aria-hidden="true"></div>
+<div class="wrap">
+<header><a class="logo" href="#/">Kasavu</a><div><a class="m" href="index.html" style="margin-right:12px">Website</a><span id="who"></span></div></header>
+<main id="app"></main>
+<p class="fine">Prototype with sample data for Kannur. Logins are simulated and data is saved only in this browser.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ss=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const SAL=[{id:1,name:'Lotus Glow Salon',area:'Payyanur',svc:[['Haircut',350,45],['Facial',900,60],['Threading',80,15],['Bridal trial',3500,120]]},
+{id:2,name:'Ayur Bliss Spa',area:'Kannur town',svc:[['Ayurvedic massage',1500,60],['Shirodhara',2200,75],['Foot reflexology',700,30]]},
+{id:3,name:'The Cut Studio',area:'Thalassery',svc:[['Haircut',300,30],['Beard trim',150,20],['Hair colour',1800,90]]}];
+const CUS=['Anjali','Fathima','Rahul','Meera','Sreejith','Nisha','Arun','Dhanya','Ashraf','Sneha','Vishnu','Remya'];
+const TIMES=['10:00','11:30','13:00','14:30','16:00','17:30'];
+const iso=d=>d.toISOString().slice(0,10),today=()=>iso(new Date()),R=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function seed(){let x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647,b=[];
+for(let i=0;i<90;i++){const s=SAL[Math.floor(r()*3)],v=s.svc[Math.floor(r()*s.svc.length)],c=CUS[Math.floor(r()*r()*12)];
+b.push({id:i+1,sal:s.id,cust:c,svc:v[0],price:v[1],date:iso(new Date(Date.now()-Math.floor(r()*30)*864e5)),time:TIMES[Math.floor(r()*6)],st:r()<.12?'noshow':'done'})}return b}
+let DB=ss('ks_db')||{b:seed(),n:91},ME=ss('ks_me'),sel={};
+const save=()=>ss('ks_db',DB);
+function stats(l){const d=l.filter(b=>b.st=='done'),n=l.filter(b=>b.st=='noshow'),c={};d.forEach(b=>c[b.cust]=(c[b.cust]||0)+1);
+const ids=Object.keys(c);return{d,rev:d.reduce((a,b)=>a+b.price,0),nsr:d.length+n.length?n.length/(d.length+n.length)*100:0,cust:ids.length,rep:ids.length?ids.filter(k=>c[k]>1).length/ids.length*100:0,c}}
+const grp=(l,k,v)=>{const o={};l.forEach(b=>o[k(b)]=(o[k(b)]||0)+v(b));return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const bars=(e,f)=>{const m=Math.max(1,...e.map(x=>x[1]));return e.map(([k,v])=>`<div class=br><span>${esc(k)}</span><i style="width:${v/m*100}%"></i><b>${f?f(v):v}</b></div>`).join('')};
+const kpi=(a,b)=>`<div class=kpi><b>${a}</b><span>${b}</span></div>`;
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function login(role){
+ const t={customer:['Customer login','Book and manage your appointments.'],salon:['Salon login','Manage bookings and understand your customers.'],admin:['Admin login','Platform analytics for the Kasavu team.']}[role];
+ let sent=false;
+ app.innerHTML=`<div class="card login"><h2>${t[0]}</h2><p class=m>${t[1]}</p>
+ ${role=='admin'?'<input id=pw type=password placeholder="Password (demo: admin)" aria-label=Password>':
+ (role=='customer'?'<input id=nm placeholder="Your name" aria-label="Your name">':'<select id=sl aria-label=Salon>'+SAL.map(s=>`<option value=${s.id}>${s.name}, ${s.area}</option>`).join('')+'</select>')+
+ '<input id=ph inputmode=numeric placeholder="Mobile number" aria-label="Mobile number"><input id=otp inputmode=numeric placeholder="OTP" aria-label=OTP hidden>'}
+ <div class=err id=er role=alert></div><button class="btn g" id=go style="width:100%">${role=='admin'?'Log in':'Send OTP'}</button>
+ <p class=m style="margin-top:14px;font-size:.9rem">${role=='customer'?'Are you a salon? <a href="#/salon">Salon login</a>':role=='salon'?'Are you a customer? <a href="#/customer">Customer login</a>':'<a href="#/">Back</a>'}</p></div>`;
+ $('#go').onclick=()=>{const e=$('#er');e.textContent='';
+  if(role=='admin'){if($('#pw').value!='admin')return e.textContent='Wrong password.';ME={role};}
+  else{const ph=$('#ph').value.replace(/\D/g,'');if(role=='customer'&&!$('#nm').value.trim())return e.textContent='Please enter your name.';
+   if(ph.length<10)return e.textContent='Enter a 10 digit mobile number.';
+   if(!sent){sent=true;$('#otp').hidden=false;$('#go').textContent='Verify and log in';return e.textContent='Demo OTP: 1234'}
+   if($('#otp').value!='1234')return e.textContent='Wrong OTP. Demo OTP is 1234.';
+   ME=role=='customer'?{role,name:$('#nm').value.trim()}:{role,sal:+$('#sl').value}}
+  ss('ks_me',ME);sel={};location.hash='#/';go()}
+}
+function home(){app.innerHTML=`<div style="text-align:center;margin:30px 0"><h2 style="font-size:2.2rem">Who are you?</h2><p class=m>Choose how you want to use Kasavu.</p></div>
+<div class=two><div class=card><h3>I am a customer</h3><p class=m>Find salons and spas in Kannur and book in a minute.</p><a class="btn g" href="#/customer">Customer login</a></div>
+<div class=card><h3>I run a salon or spa</h3><p class=m>Manage bookings and see your customer analytics.</p><a class="btn g" href="#/salon">Salon login</a></div></div>
+<p class=fine><a href="#/admin">Admin</a></p>`}
+function cust(){
+ const s=SAL.find(x=>x.id==sel.s),mine=DB.b.filter(b=>b.cust==ME.name).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,8);
+ const days=[1,2,3,4,5,6,7].map(i=>iso(new Date(Date.now()+i*864e5)));
+ const pr=(a,v,t)=>`data-a=${a} data-v="${esc(v)}" aria-pressed=${sel[a]==v}`;
+ let h=`<h2>Hello, ${esc(ME.name)}</h2><p class=m>Salons and spas near you</p><div class=two style="margin-top:14px">`+SAL.map(x=>`<div class=card><h3>${x.name}</h3><p class=m>${x.area} · from ${R(Math.min(...x.svc.map(v=>v[1])))}</p><button class="btn ${sel.s==x.id?'g':'o'} s" data-a=pickS data-v=${x.id}>${sel.s==x.id?'Selected':'Book here'}</button></div>`).join('')+'</div>';
+ if(s){h+=`<div class=card><h3>Book at ${s.name}</h3><div class=row>`+s.svc.map((v,i)=>`<button class=chip data-a=svc data-v=${i} aria-pressed=${sel.v===String(i)}>${v[0]} · ${R(v[1])} · ${v[2]} min</button>`).join('')+'</div><div class=row>'
+ +days.map(d=>`<button class=chip data-a=day data-v=${d} aria-pressed=${sel.d==d}>${new Date(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</button>`).join('')+'</div><div class=row>'
+ +TIMES.map(t=>`<button class=chip data-a=time data-v=${t} aria-pressed=${sel.t==t} ${DB.b.some(b=>b.sal==s.id&&b.date==sel.d&&b.time==t&&b.st=='booked')?'disabled':''}>${t}</button>`).join('')+'</div>'
+ +`<button class="btn g" data-a=book ${sel.v&&sel.d&&sel.t?'':'disabled'}>Confirm booking</button> <span class=err id=er></span></div>`}
+ h+='<h3 style="margin-top:20px">My bookings</h3><div class="card tb">'+(mine.length?'<table><tr><th>Salon</th><th>Service</th><th>When</th><th>Status</th><th></th></tr>'+mine.map(b=>`<tr><td>${SAL.find(x=>x.id==b.sal).name}</td><td>${b.svc}</td><td>${b.date} ${b.time}</td><td><span class=tag>${{booked:'Upcoming',done:'Completed',noshow:'Missed',cancel:'Cancelled'}[b.st]}</span></td><td>${b.st=='booked'?`<button class="btn o s" data-a=cancel data-v=${b.id}>Cancel</button>`:''}</td></tr>`).join('')+'</table>':'<p class=m>No bookings yet.</p>')+'</div>';
+ app.innerHTML=h}
+function salon(){
+ const s=SAL.find(x=>x.id==ME.sal),l=DB.b.filter(b=>b.sal==s.id),st=stats(l),up=l.filter(b=>b.st=='booked').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const wk=DAYS.map((d,i)=>[d,l.filter(b=>b.st!='cancel'&&new Date(b.date).getDay()==i).length]);
+ const cs=Object.entries(st.c).sort((a,b)=>b[1]-a[1]).map(([n,v])=>[n,v,st.d.filter(b=>b.cust==n).reduce((a,b)=>a+b.price,0),st.d.filter(b=>b.cust==n).map(b=>b.date).sort().pop()]);
+ app.innerHTML=`<h2>${s.name}</h2><p class=m>${s.area} · last 30 days</p><div class=grid style="margin-top:14px">${kpi(R(st.rev),'Revenue')}${kpi(st.d.length,'Completed bookings')}${kpi(st.nsr.toFixed(0)+'%','No-show rate')}${kpi(st.cust,'Customers')}${kpi(st.rep.toFixed(0)+'%','Repeat customers')}</div>
+ <div class=card><h3>Upcoming bookings</h3><div class=tb>${up.length?'<table><tr><th>When</th><th>Customer</th><th>Service</th><th></th></tr>'+up.map(b=>`<tr><td>${b.date} ${b.time}</td><td>${esc(b.cust)}</td><td>${b.svc}</td><td><button class="btn s" data-a=st data-v="${b.id}:done">Completed</button> <button class="btn o s" data-a=st data-v="${b.id}:noshow">No-show</button></td></tr>`).join('')+'</table>':'<p class=m>No upcoming bookings. New customer bookings appear here.</p>'}</div></div>
+ <div class=two><div class=card><h3>Busiest days</h3>${bars(wk)}</div><div class=card><h3>Revenue by service</h3>${bars(grp(st.d,b=>b.svc,b=>b.price),R)}</div></div>
+ <div class="card tb"><h3>Your customers</h3><table><tr><th>Customer</th><th>Visits</th><th>Spent</th><th>Last visit</th></tr>${cs.map(c=>`<tr><td>${esc(c[0])} ${c[1]>1?'<span class=tag>Regular</span>':''}</td><td>${c[1]}</td><td>${R(c[2])}</td><td>${c[3]}</td></tr>`).join('')}</table></div>`}
+function admin(){
+ const st=stats(DB.b),nm=id=>SAL.find(x=>x.id==id).name,day=[];
+ for(let i=13;i>=0;i--){const d=iso(new Date(Date.now()-i*864e5));day.push([d.slice(5),DB.b.filter(b=>b.date==d&&b.st!='cancel').length])}
+ app.innerHTML=`<h2>Platform analytics</h2><p class=m>All salons · last 30 days</p><div class=grid style="margin-top:14px">${kpi(R(st.rev),'Booking value')}${kpi(R(st.rev*.1),'Commission at 10%')}${kpi(DB.b.length,'Bookings')}${kpi(st.nsr.toFixed(0)+'%','No-show rate')}${kpi(st.cust,'Active customers')}${kpi(st.rep.toFixed(0)+'%','Repeat rate')}</div>
+ <div class=two><div class=card><h3>Bookings per day</h3>${bars(day)}</div><div class=card><h3>Value by area</h3>${bars(grp(st.d,b=>SAL.find(x=>x.id==b.sal).area,b=>b.price),R)}</div></div>
+ <div class=two><div class=card><h3>Popular services</h3>${bars(grp(DB.b,b=>b.svc,()=>1).slice(0,6))}</div><div class=card><h3>Top customers</h3>${bars(Object.entries(st.c).sort((a,b)=>b[1]-a[1]).slice(0,6))}</div></div>
+ <div class="card tb"><h3>Salons</h3><table><tr><th>Salon</th><th>Bookings</th><th>Value</th><th>No-show</th></tr>${SAL.map(s=>{const x=stats(DB.b.filter(b=>b.sal==s.id));return`<tr><td>${s.name}</td><td>${DB.b.filter(b=>b.sal==s.id).length}</td><td>${R(x.rev)}</td><td>${x.nsr.toFixed(0)}%</td></tr>`}).join('')}</table></div>
+ <button class="btn o s" data-a=reset>Reset sample data</button>`}
+const act={
+ pickS:v=>{sel={s:v}},svc:v=>{sel.v=v},day:v=>{sel.d=v;sel.t=null},time:v=>{sel.t=v},
+ book:()=>{const s=SAL.find(x=>x.id==sel.s),v=s.svc[sel.v];DB.b.push({id:DB.n++,sal:s.id,cust:ME.name,svc:v[0],price:v[1],date:sel.d,time:sel.t,st:'booked'});save();sel={}},
+ cancel:v=>{DB.b.find(b=>b.id==v).st='cancel';save()},
+ st:v=>{const[i,s]=v.split(':');DB.b.find(b=>b.id==i).st=s;save()},
+ reset:()=>{DB={b:seed(),n:91};save()},out:()=>{ME=null;ss('ks_me',null);location.hash='#/'}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t){act[t.dataset.a](t.dataset.v);go()}});
+function go(){const h=location.hash.slice(2);
+ $('#who').innerHTML=ME?`<span class=m>${ME.role=='customer'?esc(ME.name):ME.role=='salon'?'Salon owner':'Admin'}</span> <button class="btn o s" data-a=out>Log out</button>`:'';
+ if(ME)return{customer:cust,salon:salon,admin:admin}[ME.role]();
+ ['customer','salon','admin'].includes(h)?login(h):home()}
+window.addEventListener('hashchange',go);go();
+</script>
+</body>
+</html>
